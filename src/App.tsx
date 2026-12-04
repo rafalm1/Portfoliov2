@@ -78,17 +78,21 @@ function staticAnswerFor(question: string, language: 'EN' | 'PL') {
 
 function renderTechnologies(technologies: string) {
   return technologies
-    .split(/(\bReact Native\b|\bReact Query\b|\bVue\b|\bReact\b|\bNext\b|\bNuxt\b|\bTypeScript\b|\bAngular\b(?!\s+Material)|\bRxJS\b)/gi)
+    .split(
+      /(\bReact Native\b|\bReact Query\b|\bVue\b|\bReact\b|\bNext\b|\bNuxt\b|\bTypeScript\b|\bAngular\b(?!\s+Material)|\bRxJS\b|\bNgRx\b|\bNX Monorepo\b|\bNx\b)/gi,
+    )
     .map((technology, index) => {
-      const isHighlighted = /^(React Native|Vue|React|Next|Nuxt|TypeScript|Angular|RxJS)$/i.test(technology);
+      const isHighlighted = /^(React Native|Vue|React|Next|Nuxt|TypeScript|Angular|RxJS|NgRx|NX Monorepo|Nx)$/i.test(technology);
       return isHighlighted ? <strong key={`${technology}-${index}`}>{technology}</strong> : technology;
     });
 }
 
-const prioritySkills = new Set(['React', 'Vue', 'Nuxt', 'Next', 'Angular', 'RxJS']);
+const prioritySkills = new Set(['React', 'React Native', 'Next', 'Vue', 'Nuxt', 'Angular', 'NgRx', 'RxJS', 'Nx', 'TypeScript']);
+
+const skillAliases: Record<string, string> = { 'NX Monorepo': 'Nx' };
 
 function collectSkills(experienceData: Array<{ technologies: string }>) {
-  const skills = experienceData.flatMap((item) => item.technologies.split(',').map((skill) => skill.trim()));
+  const skills = experienceData.flatMap((item) => item.technologies.split(',').map((skill) => skillAliases[skill.trim()] ?? skill.trim()));
   return [...new Set(skills)].filter(Boolean);
 }
 
